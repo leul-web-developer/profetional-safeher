@@ -1,0 +1,120 @@
+.pillar-page {
+  min-height: 100vh;
+  background: var(--surface-page);
+}
+
+.pillar-header {
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(20px, 5vw, 64px);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--surface-secondary);
+}
+
+.pillar-header .dashboard-logo {
+  height: 36px;
+  max-width: 180px;
+}
+
+.pillar-breadcrumb {
+  max-width: 1160px;
+  margin: 18px auto 0;
+  padding: 0 24px;
+  display: flex;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.pillar-breadcrumb a {
+  color: var(--purple);
+  font-weight: 700;
+}
+
+.pillar-hero {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 44px 24px 28px;
+}
+
+.pillar-hero h1 {
+  max-width: 760px;
+  margin: 8px 0;
+  font-size: clamp(36px, 5vw, 58px);
+  color: var(--text-primary);
+}
+
+.pillar-grid,
+.pillar-service-grid {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 24px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.pillar-card,
+.pillar-service-card {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-height: 220px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  background: var(--surface-card);
+  padding: 24px;
+  box-shadow: 0 10px 30px rgba(53, 16, 111, .06);
+}
+
+.pillar-card h2,
+.pillar-service-card h2 {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.pillar-card p,
+.pillar-service-card p {
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.pillar-card .button,
+.pillar-service-card .button {
+  justify-self: start;
+  align-self: end;
+}
+
+.pillar-nav {
+  max-width: 1160px;
+  margin: 0 auto 8px;
+  padding: 0 24px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+}
+
+.pillar-nav a {
+  flex: 0 0 auto;
+  padding: 10px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: var(--surface-card);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pillar-nav a.active {
+  color: white;
+  background: var(--purple);
+  border-color: var(--purple);
+}
+
+@media (max-width: 760px) {
+  .pillar-grid,
+  .pillar-service-grid {
+    grid-template-columns: 1fr;
+  }
+}

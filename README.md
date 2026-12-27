@@ -1,60 +1,48 @@
 # SAFEHER
 
-**Together We Rise. Together We Lead. Together We Are Safe.**
+SAFEHER is a frontend-only React and JavaScript demonstration for women and youth empowerment.
 
-SAFEHER is a women and youth empowerment platform foundation. The repository has separate static, React, and backend applications:
+The original static homepage remains at the repository root:
 
-- Root `index.html`, `app.js`, and `styles.css`: preserved original static prototype.
-- `frontend/`: React/TypeScript/Vite UI with login, registration, verification/reset forms, protected role dashboard shells, and API communication.
-- `backend/`: Express/TypeScript API with authentication endpoints, Prisma PostgreSQL identity schema, migration, and role/permission seed.
-- `docs/`: architecture, database, API, security, and deployment documentation.
+- `index.html`
+- `styles.css`
+- `app.js`
 
-Authentication depends on a configured PostgreSQL database and SMTP provider. Neither live database access nor email delivery has been verified. Dashboard module cards are explicit empty states; academic, scholarship, innovation, protection-case, career, analytics, and institution-management APIs are still incomplete. Do not treat this foundation as a production service or use it to receive real protection reports.
+Do not modify or replace those files. The React/Vite application is in `frontend/`.
 
-## Requirements
+## Frontend features
 
-- Node.js 20 or later
-- npm
-- PostgreSQL/Neon and SMTP settings for end-to-end authentication
+- Demo registration and login for Super Admin, Admin, Mentor, and Student roles
+- LocalStorage-persistent sessions and data
+- Browser PBKDF2 password hashing with per-account salts
+- Protected, role-based dashboards
+- Learning and empowerment
+- Scholarships and career opportunities
+- Community and innovation
+- Demonstration safety support requests
+- Institutional management views
+- Responsive navigation and profile editing
+
+This is a browser demonstration, not production authentication or a secure reporting system.
 
 ## Run locally on Windows PowerShell
 
-Set up the backend in one terminal:
-
 ```powershell
-Set-Location .\backend
-Copy-Item .env.example .env
-# Set DATABASE_URL and SMTP values in .env.
+Set-Location "C:\Users\leul\safe-her\frontend"
+$env:PATH = "C:\Program Files\nodejs;" + $env:PATH
 npm install
-npm run prisma:generate
-npx prisma migrate deploy
-npm run prisma:seed
+npm test
+npm run build
 npm run dev
 ```
 
-Set up the frontend in another terminal:
+Open `http://127.0.0.1:5173`.
 
-```powershell
-Set-Location .\frontend
-Copy-Item .env.example .env
-npm install
-npm run dev
-```
+## Demo accounts
 
-Use `http://localhost:5173` for Vite and `http://localhost:5000/api/v1` for the API by default. Keep database and SMTP credentials only in `backend/.env` or a deployment secret manager.
-
-## Verification
-
-```powershell
-Set-Location .\backend
-npm run typecheck
-npm test
-npm run build
-
-Set-Location ..\frontend
-npm run typecheck
-npm test
-npm run build
-```
-
-See [API documentation](./docs/api-documentation.md), [security status](./docs/security.md), and [deployment instructions](./docs/deployment.md).
+| Role | Email | Password |
+| --- | --- | --- |
+| Super Admin | superadmin@safeher.demo | SafeHer123! |
+| Admin | admin@safeher.demo | SafeHer123! |
+| Mentor | mentor@safeher.demo | SafeHer123! |
+| Student | student@safeher.demo | SafeHer123! |
