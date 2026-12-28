@@ -1,4 +1,8 @@
 import { readStorage, storageKeys, writeStorage } from "./storage.service";
+function readArray(key, fallback) {
+    const value = readStorage(key, fallback);
+    return Array.isArray(value) ? value : fallback;
+}
 const courses = [
     { id: "course-1", code: "CS101", title: "Programming Fundamentals", department: "Computer Science", year: "1st Year", category: "Academic Excellence", instructor: "Hana Alemu", description: "Build strong problem-solving habits and introductory programming skills.", level: "Beginner", resourceType: "Both", enrolled: false, progress: 0, videoLabel: "Programming overview", pdfLabel: "Programming fundamentals notes" },
     { id: "course-2", code: "SE220", title: "Software Requirements Engineering", department: "Software Engineering", year: "2nd Year", category: "Academic Excellence", instructor: "Marta Girma", description: "Practice requirements gathering, analysis, modeling, and validation.", level: "Intermediate", resourceType: "PDF", enrolled: false, progress: 0, videoLabel: "Requirements workshop", pdfLabel: "Requirements engineering guide" },
@@ -50,13 +54,16 @@ const innovationProjects = [
 ];
 const safetyCases = [];
 const counselingRequests = [
-    { id: "counseling-1", subject: "Academic confidence", summary: "Fictional assigned-student counseling request.", studentId: "demo-student", status: "Requested" },
+    { id: "counseling-1", mentorId: "demo-mentor", studentId: "demo-student", subject: "Academic confidence", summary: "Fictional assigned-student counseling request.", status: "Requested" },
+    { id: "counseling-bdu", mentorId: "demo-mentor-bahir", studentId: "demo-student-bahir", subject: "Engineering study guidance", summary: "Fictional Bahir Dar student guidance request.", status: "Requested" },
 ];
 const appointments = [
-    { id: "appointment-1", title: "Weekly guidance check-in", date: "2027-01-28T10:00", student: "Abeba Bekele", status: "Scheduled" },
+    { id: "appointment-1", mentorId: "demo-mentor", studentId: "demo-student", title: "Weekly guidance check-in", date: "2027-01-28T10:00", student: "Abeba Bekele", status: "Scheduled" },
+    { id: "appointment-bdu", mentorId: "demo-mentor-bahir", studentId: "demo-student-bahir", title: "Bahir Dar mentoring check-in", date: "2027-01-29T11:00", student: "Sara Bekele", status: "Scheduled" },
 ];
 const mentorshipProgress = [
-    { id: "progress-1", studentId: "demo-student", note: "Demonstration learning progress is on track.", progress: "On track", createdAt: "2027-01-20T09:00:00.000Z" },
+    { id: "progress-1", mentorId: "demo-mentor", studentId: "demo-student", note: "Demonstration learning progress is on track.", progress: "On track", createdAt: "2027-01-20T09:00:00.000Z" },
+    { id: "progress-bdu", mentorId: "demo-mentor-bahir", studentId: "demo-student-bahir", note: "Bahir Dar demonstration progress is on track.", progress: "On track", createdAt: "2027-01-20T09:00:00.000Z" },
 ];
 const platformActivity = [
     { id: "activity-1", action: "Demo platform started", actor: "SAFEHER System", createdAt: "2027-01-20T09:00:00.000Z" },
@@ -68,106 +75,158 @@ const universityProfile = {
 };
 const certificates = [];
 export function getCourses() {
-    return readStorage(storageKeys.courses, courses);
+    return readArray(storageKeys.courses, courses);
 }
 export function saveCourses(items) {
     return writeStorage(storageKeys.courses, items);
 }
 export function getScholarships() {
-    return readStorage(storageKeys.scholarships, scholarships);
+    return readArray(storageKeys.scholarships, scholarships);
 }
 export function saveScholarships(items) {
     return writeStorage(storageKeys.scholarships, items);
 }
 export function getOpportunities() {
-    return readStorage(storageKeys.opportunities, opportunities);
+    return readArray(storageKeys.opportunities, opportunities);
 }
 export function saveOpportunities(items) {
     return writeStorage(storageKeys.opportunities, items);
 }
 export function getPosts() {
-    return readStorage(storageKeys.posts, posts);
+    return readArray(storageKeys.posts, posts);
 }
 export function savePosts(items) {
     return writeStorage(storageKeys.posts, items);
 }
 export function getNotifications() {
-    return readStorage(storageKeys.notifications, notifications);
+    return readArray(storageKeys.notifications, notifications);
 }
 export function saveNotifications(items) {
     return writeStorage(storageKeys.notifications, items);
 }
+export function getUnreadNotificationsForUser(userId) {
+    if (!userId) return [];
+    const readByUser = readStorage(storageKeys.notificationReadByUser, {});
+    const readIds = Array.isArray(readByUser?.[userId]) ? readByUser[userId] : [];
+    return getNotifications().filter((item) => !item.read && !readIds.includes(item.id));
+}
+export function markNotificationsReadForUser(userId) {
+    if (!userId) return false;
+    const stored = readStorage(storageKeys.notificationReadByUser, {});
+    const readByUser = stored && typeof stored === "object" && !Array.isArray(stored) ? stored : {};
+    const previous = Array.isArray(readByUser[userId]) ? readByUser[userId] : [];
+    const next = {
+        ...readByUser,
+        [userId]: [...new Set([...previous, ...getNotifications().map((item) => item.id)])],
+    };
+    return writeStorage(storageKeys.notificationReadByUser, next);
+}
+export function isCourseEnrolled(course, studentId) {
+    return Boolean(studentId && Array.isArray(course.enrolledStudentIds) && course.enrolledStudentIds.includes(studentId));
+}
+export function getCourseProgress(course, studentId) {
+    const progress = course.progressByStudentId?.[studentId];
+    return typeof progress === "number" && Number.isFinite(progress) ? progress : 0;
+}
 export function getSupportRequests() {
-    return readStorage(storageKeys.supportRequests, supportRequests);
+    return readArray(storageKeys.supportRequests, supportRequests);
 }
 export function saveSupportRequests(items) {
     return writeStorage(storageKeys.supportRequests, items);
 }
 export function getAcademyPrograms() {
-    return readStorage(storageKeys.academyPrograms, academyPrograms);
+    return readArray(storageKeys.academyPrograms, academyPrograms);
 }
 export function saveAcademyPrograms(items) {
     return writeStorage(storageKeys.academyPrograms, items);
 }
 export function getAcademyAnnouncements() {
-    return readStorage(storageKeys.academyAnnouncements, academyAnnouncements);
+    return readArray(storageKeys.academyAnnouncements, academyAnnouncements);
 }
 export function saveAcademyAnnouncements(items) {
     return writeStorage(storageKeys.academyAnnouncements, items);
 }
 export function getAchievements() {
-    return readStorage(storageKeys.achievements, achievements);
+    return readArray(storageKeys.achievements, achievements);
 }
 export function saveAchievements(items) {
     return writeStorage(storageKeys.achievements, items);
 }
 export function getCommunityProfiles() {
-    return readStorage(storageKeys.communityProfiles, communityProfiles);
+    return readArray(storageKeys.communityProfiles, communityProfiles);
 }
 export function saveCommunityProfiles(items) {
     return writeStorage(storageKeys.communityProfiles, items);
 }
 export function getMentorshipRequests() {
-    return readStorage(storageKeys.mentorshipRequests, mentorshipRequests);
+    return readArray(storageKeys.mentorshipRequests, mentorshipRequests);
 }
 export function saveMentorshipRequests(items) {
     return writeStorage(storageKeys.mentorshipRequests, items);
 }
 export function getInnovationProjects() {
-    return readStorage(storageKeys.innovationProjects, innovationProjects);
+    return readArray(storageKeys.innovationProjects, innovationProjects);
 }
 export function saveInnovationProjects(items) {
     return writeStorage(storageKeys.innovationProjects, items);
 }
 export function getSafetyCases() {
-    return readStorage(storageKeys.safetyCases, safetyCases);
+    return readArray(storageKeys.safetyCases, safetyCases);
 }
 export function saveSafetyCases(items) {
     return writeStorage(storageKeys.safetyCases, items);
 }
 export function getCounselingRequests() {
-    return readStorage(storageKeys.counselingRequests, counselingRequests);
+    return readArray(storageKeys.counselingRequests, counselingRequests);
 }
 export function saveCounselingRequests(items) {
     return writeStorage(storageKeys.counselingRequests, items);
 }
 export function getAppointments() {
-    return readStorage(storageKeys.appointments, appointments);
+    return readArray(storageKeys.appointments, appointments);
 }
 export function saveAppointments(items) {
     return writeStorage(storageKeys.appointments, items);
 }
 export function getMentorshipProgress() {
-    return readStorage(storageKeys.mentorshipProgress, mentorshipProgress);
+    return readArray(storageKeys.mentorshipProgress, mentorshipProgress);
 }
 export function saveMentorshipProgress(items) {
     return writeStorage(storageKeys.mentorshipProgress, items);
 }
 export function getPlatformActivity() {
-    return readStorage(storageKeys.platformActivity, platformActivity);
+    return readArray(storageKeys.platformActivity, platformActivity);
 }
 export function savePlatformActivity(items) {
     return writeStorage(storageKeys.platformActivity, items);
+}
+const platformModuleIds = new Set([
+    "academic-tutorials",
+    "women-academy",
+    "opportunities",
+    "careers",
+    "community",
+    "innovation",
+    "safety",
+    "institutions",
+]);
+export function getPlatformSettings() {
+    const settings = readStorage(storageKeys.platformSettings, {});
+    const disabledModuleIds = Array.isArray(settings?.disabledModuleIds)
+        ? [...new Set(settings.disabledModuleIds.filter((id) => platformModuleIds.has(id)))]
+        : [];
+    return { disabledModuleIds };
+}
+export function savePlatformSettings(settings) {
+    if (!settings || !Array.isArray(settings.disabledModuleIds)
+        || settings.disabledModuleIds.some((id) => !platformModuleIds.has(id))) return false;
+    return writeStorage(storageKeys.platformSettings, {
+        disabledModuleIds: [...new Set(settings.disabledModuleIds)],
+    });
+}
+export function isPlatformModuleEnabled(moduleId) {
+    const normalizedId = moduleId === "learning" ? "academic-tutorials" : moduleId;
+    return !getPlatformSettings().disabledModuleIds.includes(normalizedId);
 }
 export function getUniversityProfile() {
     return readStorage(storageKeys.universityProfile, universityProfile);
@@ -176,7 +235,7 @@ export function saveUniversityProfile(items) {
     return writeStorage(storageKeys.universityProfile, items);
 }
 export function getCertificates() {
-    return readStorage(storageKeys.certificates, certificates);
+    return readArray(storageKeys.certificates, certificates);
 }
 export function saveCertificates(items) {
     return writeStorage(storageKeys.certificates, items);

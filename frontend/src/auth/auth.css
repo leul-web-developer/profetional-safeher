@@ -196,6 +196,35 @@
   font-size: 11px;
 }
 
+.auth-role-links {
+  display: grid;
+  gap: 8px;
+  margin-top: 18px;
+  color: var(--color-dark-purple);
+  font-size: 11px;
+}
+
+.auth-role-links > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.auth-role-links a {
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid #e6dfe9;
+  border-radius: 7px;
+  color: var(--color-deep-purple);
+  overflow-wrap: anywhere;
+}
+
+.auth-role-links a[aria-current="page"] {
+  border-color: var(--color-deep-purple);
+  background: #f5eff9;
+  font-weight: 700;
+}
+
 .auth-aside {
   min-height: 100vh;
   padding: clamp(36px, 7vw, 82px);

@@ -508,7 +508,7 @@
   font-weight: 700;
 }
 
-.file-button input {
+.file-button input[type="file"] {
   width: 1px;
   height: 1px;
   position: absolute;

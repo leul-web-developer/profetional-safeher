@@ -82,4 +82,27 @@ describe("frontend demo authentication", () => {
         logoutDemo();
         expect(getSession()).toBeNull();
     });
+    it("backfills relationships for existing demo accounts", async () => {
+        globalThis.localStorage.setItem("safeher.demo.users", JSON.stringify([
+            { id: "demo-student", fullName: "Abeba Bekele", email: "student@safeher.demo", role: "STUDENT", status: "ACTIVE", passwordHash: "existing", passwordSalt: "existing" },
+            { id: "demo-mentor", fullName: "Hana Alemu", email: "mentor@safeher.demo", role: "MENTOR", status: "ACTIVE", passwordHash: "existing", passwordSalt: "existing" },
+        ]));
+        const { ensureDemoUsers } = await import("./auth.service");
+        const users = ensureDemoUsers();
+        expect(users.find((item) => item.email === "student@safeher.demo")?.assignedMentorId).toBe("demo-mentor");
+        expect(users.find((item) => item.email === "mentor@safeher.demo")?.assignedStudentIds).toEqual(["demo-student"]);
+    });
+    it("rejects inactive demo accounts", async () => {
+        globalThis.localStorage.setItem("safeher.demo.users", JSON.stringify([
+            { id: "demo-student", fullName: "Abeba Bekele", email: "student@safeher.demo", role: "STUDENT", status: "INACTIVE", passwordHash: "existing", passwordSalt: "existing" },
+        ]));
+        const { loginDemo } = await import("./auth.service");
+        await expect(loginDemo("student@safeher.demo", "SafeHer123!", true)).rejects.toThrow("inactive");
+    });
+    it("falls back safely when array data storage is malformed", async () => {
+        globalThis.localStorage.setItem("safeher.data.courses", JSON.stringify({ malformed: true }));
+        const { getCourses } = await import("./data.service");
+        expect(Array.isArray(getCourses())).toBe(true);
+        expect(getCourses().length).toBeGreaterThan(0);
+    });
 });

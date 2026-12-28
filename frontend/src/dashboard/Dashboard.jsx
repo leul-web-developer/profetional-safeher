@@ -1,7 +1,8 @@
-import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
+import { roleDashboardPaths } from "../auth/roles";
 import { BrandLogo } from "../components/BrandLogo";
 import { ensureDemoUsers } from "../services/auth.service";
 import { getCourses, getNotifications, getScholarships, saveCourses, saveNotifications } from "../services/data.service";
@@ -12,12 +13,7 @@ const roleLabels = {
     MENTOR: "Mentor",
     STUDENT: "Student",
 };
-const dashboardPaths = {
-    SUPER_ADMIN: "/dashboard/super-admin",
-    ADMIN: "/dashboard/admin",
-    MENTOR: "/dashboard/mentor",
-    STUDENT: "/dashboard/student",
-};
+const dashboardPaths = roleDashboardPaths;
 const moduleLinks = [
     { name: "Learning & Empowerment", path: "/pillars/learning" },
     { name: "Opportunities & Careers", path: "/pillars/opportunities" },
@@ -95,6 +91,7 @@ export function ProfilePage() {
     const { user, updateProfile } = useAuth();
     const [editing, setEditing] = useState(false);
     const [saved, setSaved] = useState("");
+    const [profileError, setProfileError] = useState("");
     const [imageError, setImageError] = useState("");
     const [profileImage, setProfileImage] = useState(() => {
         if (!user)
@@ -107,9 +104,29 @@ export function ProfilePage() {
         return null;
     function submit(event) {
         event.preventDefault();
-        const next = updateProfile(form);
-        if (next)
-            setSaved("Profile saved locally.");
+        const canEditAffiliation = user.role === "STUDENT" || user.role === "MENTOR";
+        const values = canEditAffiliation
+            ? Object.values(form)
+            : [form.fullName, form.phoneNumber];
+        if (values.some((value) => !value.trim())) {
+            setProfileError("Complete all profile fields before saving.");
+            return;
+        }
+        const updates = {
+            fullName: form.fullName.trim(),
+            phoneNumber: form.phoneNumber.trim(),
+            ...(canEditAffiliation ? {
+                university: form.university.trim(),
+                department: form.department.trim(),
+            } : {}),
+        };
+        const next = updateProfile(updates);
+        if (!next) {
+            setProfileError("The profile could not be saved.");
+            return;
+        }
+        setSaved("Profile saved locally.");
+        setProfileError("");
         setEditing(false);
     }
     function chooseImage(file) {
@@ -142,5 +159,49 @@ export function ProfilePage() {
         reader.onerror = () => setImageError("The image could not be read.");
         reader.readAsDataURL(file);
     }
-    return (_jsxs("main", { className: "profile-page", children: [_jsxs("header", { className: "profile-page-header", children: [_jsx(Link, { to: dashboardPaths[user.role], children: _jsx(BrandLogo, { variant: "dashboard", alt: "SAFEHER" }) }), _jsx(Link, { className: "quiet-link", to: dashboardPaths[user.role], children: "Back to dashboard" })] }), _jsxs("section", { className: "profile-page-content", children: [_jsx("p", { className: "eyebrow", children: "YOUR PROFILE" }), _jsx("h1", { children: user.fullName }), _jsxs("p", { className: "profile-lead", children: [roleLabels[user.role], " \u00B7 ", user.university] }), saved && _jsx("p", { className: "form-success", role: "status", children: saved }), editing ? (_jsxs("form", { className: "profile-edit-form", onSubmit: submit, children: [_jsxs("div", { className: "form-grid", children: [_jsxs("label", { children: ["Full name", _jsx("input", { value: form.fullName, onChange: (event) => setForm({ ...form, fullName: event.target.value }) })] }), _jsxs("label", { children: ["Phone", _jsx("input", { value: form.phoneNumber, onChange: (event) => setForm({ ...form, phoneNumber: event.target.value }) })] }), _jsxs("label", { children: ["University", _jsx("input", { value: form.university, onChange: (event) => setForm({ ...form, university: event.target.value }) })] }), _jsxs("label", { children: ["Department", _jsx("input", { value: form.department, onChange: (event) => setForm({ ...form, department: event.target.value }) })] })] }), _jsx("button", { className: "button button-primary", type: "submit", children: "Save profile" })] })) : (_jsxs(_Fragment, { children: [profileImage ? (_jsx("img", { className: "profile-image-preview", src: profileImage, alt: `${user.fullName} profile preview` })) : (_jsx("div", { className: "profile-avatar-large", children: initials })), _jsxs("label", { className: "file-button profile-image-button", children: ["Choose profile image", _jsx("input", { type: "file", accept: "image/*", onChange: (event) => chooseImage(event.target.files?.[0]) })] }), imageError && _jsx("p", { className: "form-alert", role: "alert", children: imageError }), _jsxs("dl", { className: "profile-details", children: [_jsxs("div", { className: "profile-detail", children: [_jsx("dt", { children: "Email" }), _jsx("dd", { children: user.email })] }), _jsxs("div", { className: "profile-detail", children: [_jsx("dt", { children: "Phone" }), _jsx("dd", { children: user.phoneNumber })] }), _jsxs("div", { className: "profile-detail", children: [_jsx("dt", { children: "University" }), _jsx("dd", { children: user.university })] }), _jsxs("div", { className: "profile-detail", children: [_jsx("dt", { children: "Department" }), _jsx("dd", { children: user.department })] }), _jsxs("div", { className: "profile-detail", children: [_jsx("dt", { children: "Role" }), _jsx("dd", { children: roleLabels[user.role] })] })] }), _jsx("button", { className: "button button-primary", type: "button", onClick: () => setEditing(true), children: "Edit profile" })] }))] })] }));
+    const canEditAffiliation = user.role === "STUDENT" || user.role === "MENTOR";
+    return (
+        <main className="profile-page">
+            <header className="profile-page-header">
+                <Link to={dashboardPaths[user.role]}><BrandLogo variant="dashboard" alt="SAFEHER" /></Link>
+                <Link className="quiet-link" to={dashboardPaths[user.role]}>Back to dashboard</Link>
+            </header>
+            <section className="profile-page-content">
+                <p className="eyebrow">YOUR PROFILE</p>
+                <h1>{user.fullName}</h1>
+                <p className="profile-lead">{roleLabels[user.role]} · {user.university}</p>
+                {saved && <p className="form-success" role="status">{saved}</p>}
+                {profileError && <p className="form-alert" role="alert">{profileError}</p>}
+                {editing ? (
+                    <form className="profile-edit-form" onSubmit={submit}>
+                        <div className="form-grid">
+                            <label>Full name<input value={form.fullName} onChange={(event) => setForm({ ...form, fullName: event.target.value })} /></label>
+                            <label>Phone<input value={form.phoneNumber} onChange={(event) => setForm({ ...form, phoneNumber: event.target.value })} /></label>
+                            <label>University<input value={form.university} readOnly={!canEditAffiliation} onChange={(event) => setForm({ ...form, university: event.target.value })} /></label>
+                            <label>Department<input value={form.department} readOnly={!canEditAffiliation} onChange={(event) => setForm({ ...form, department: event.target.value })} /></label>
+                        </div>
+                        <button className="button button-primary" type="submit">Save profile</button>
+                    </form>
+                ) : (
+                    <>
+                        {profileImage
+                            ? <img className="profile-image-preview" src={profileImage} alt={`${user.fullName} profile preview`} />
+                            : <div className="profile-avatar-large">{initials}</div>}
+                        <label className="file-button profile-image-button">Choose profile image
+                            <input type="file" accept="image/*" onChange={(event) => chooseImage(event.target.files?.[0])} />
+                        </label>
+                        {imageError && <p className="form-alert" role="alert">{imageError}</p>}
+                        <dl className="profile-details">
+                            <div className="profile-detail"><dt>Email</dt><dd>{user.email}</dd></div>
+                            <div className="profile-detail"><dt>Phone</dt><dd>{user.phoneNumber}</dd></div>
+                            <div className="profile-detail"><dt>University</dt><dd>{user.university}</dd></div>
+                            <div className="profile-detail"><dt>Department</dt><dd>{user.department}</dd></div>
+                            <div className="profile-detail"><dt>Role</dt><dd>{roleLabels[user.role]}</dd></div>
+                        </dl>
+                        <button className="button button-primary" type="button" onClick={() => { setProfileError(""); setEditing(true); }}>Edit profile</button>
+                    </>
+                )}
+            </section>
+        </main>
+    );
 }

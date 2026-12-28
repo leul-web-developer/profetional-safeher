@@ -2,11 +2,13 @@ import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-run
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
+import { getRoleDashboardPath } from "../../auth/roles";
 import { BrandLogo } from "../../components/BrandLogo";
-import { getAcademyAnnouncements, getAcademyPrograms, getAchievements, getCommunityProfiles, getCourses, getInnovationProjects, getMentorshipRequests, getNotifications, getOpportunities, getPosts, getSafetyCases, getScholarships, getSupportRequests, saveAcademyAnnouncements, saveAcademyPrograms, saveAchievements, saveCommunityProfiles, saveInnovationProjects, saveMentorshipRequests, saveNotifications, saveCourses, saveOpportunities, savePosts, saveSafetyCases, saveScholarships, saveSupportRequests } from "../../services/data.service";
+import { CommunityInnovationCenter } from "../community/CommunityInnovationCenter";
+import { getAcademyAnnouncements, getAcademyPrograms, getAchievements, getCommunityProfiles, getCourseProgress, getCourses, getInnovationProjects, getMentorshipRequests, getNotifications, getOpportunities, getPosts, getSafetyCases, getScholarships, getSupportRequests, isCourseEnrolled, isPlatformModuleEnabled, saveAcademyAnnouncements, saveAcademyPrograms, saveAchievements, saveCommunityProfiles, saveInnovationProjects, saveMentorshipRequests, saveNotifications, saveCourses, saveOpportunities, savePosts, saveSafetyCases, saveScholarships, saveSupportRequests } from "../../services/data.service";
 import { createLocalMediaPreview, openLocalMediaPreview, releaseLocalMediaPreview } from "../../services/media.service";
 import { readStorage, storageKeys, writeStorage } from "../../services/storage.service";
-import { getApplications, saveApplications } from "../../services/demoData.service";
+import { getApplications, getUniversities, saveApplications } from "../../services/demoData.service";
 import "./module.css";
 const moduleNames = {
     learning: { title: "Learning & Empowerment", eyebrow: "MODULE 01", description: "Academic Excellence and the Women Empowerment Academy." },
@@ -28,12 +30,7 @@ const pillarLinks = [
 function ModuleFrame({ moduleId }) {
     const { user } = useAuth();
     const module = moduleNames[moduleId] ?? moduleNames.learning;
-    const dashboardPath = user ? {
-        SUPER_ADMIN: "/dashboard/super-admin",
-        ADMIN: "/dashboard/admin",
-        MENTOR: "/dashboard/mentor",
-        STUDENT: "/dashboard/student",
-    }[user.role] : "/login";
+    const dashboardPath = user ? getRoleDashboardPath(user.role) : "/login";
     return (_jsxs("main", { className: "module-page", children: [_jsxs("header", { className: "module-header", children: [_jsx(Link, { to: "/", "aria-label": "SAFEHER home", children: _jsx(BrandLogo, { variant: "dashboard", alt: "SAFEHER" }) }), user ? _jsx(Link, { className: "quiet-link", to: dashboardPath, children: "Dashboard" }) : _jsx(Link, { className: "quiet-link", to: "/login", children: "Sign in" })] }), _jsxs("nav", { className: "module-breadcrumb", "aria-label": "Breadcrumb", children: [_jsx(Link, { to: "/", children: "Home" }), _jsx("span", { "aria-hidden": "true", children: "/" }), _jsx(Link, { to: "/pillars", children: "Pillars" }), _jsx("span", { "aria-hidden": "true", children: "/" }), _jsx("span", { "aria-current": "page", children: module.title })] }), _jsxs("section", { className: "module-hero", children: [_jsx("p", { className: "eyebrow", children: module.eyebrow }), _jsx("h1", { children: module.title }), _jsx("p", { children: module.description })] }), _jsx("nav", { className: "module-nav", "aria-label": "SAFEHER pillars", children: pillarLinks.map((item) => _jsx(Link, { to: item.path, children: item.title }, item.path)) })] }));
 }
 function LearningSection({ academy = false }) {
@@ -50,8 +47,13 @@ function LearningSection({ academy = false }) {
     const years = ["1st Year", "2nd Year", "3rd Year", "4th Year", "Other Years"];
     const visibleCourses = courses.filter((course) => course.department === department && course.year === year);
 
-    function updateCourse(id, patch) {
-        const next = getCourses().map((course) => course.id === id ? { ...course, ...patch } : course);
+    function updateStudentCourse(id, progress) {
+        if (user?.role !== "STUDENT" || !user.id) return;
+        const next = getCourses().map((course) => course.id === id ? {
+            ...course,
+            enrolledStudentIds: [...new Set([...(Array.isArray(course.enrolledStudentIds) ? course.enrolledStudentIds : []), user.id])],
+            progressByStudentId: { ...(course.progressByStudentId ?? {}), [user.id]: progress },
+        } : course);
         if (!saveCourses(next)) {
             setMediaError("Course changes could not be saved because browser storage is unavailable or full.");
             return;
@@ -74,9 +76,14 @@ function LearningSection({ academy = false }) {
             setMediaError("Complete the course code, name, and instructor.");
             return;
         }
+        const normalizedCode = courseForm.code.trim().toUpperCase();
+        if (getCourses().some((course) => course.code?.trim().toUpperCase() === normalizedCode)) {
+            setMediaError("A course with this code already exists.");
+            return;
+        }
         const next = [{
             id: crypto.randomUUID(),
-            code: courseForm.code.trim().toUpperCase(),
+            code: normalizedCode,
             title: courseForm.title.trim(),
             department: courseForm.department,
             year: courseForm.year,
@@ -85,8 +92,6 @@ function LearningSection({ academy = false }) {
             description: courseForm.description.trim() || "Mentor-created demonstration course.",
             level: courseForm.level,
             resourceType: "Both",
-            enrolled: false,
-            progress: 0,
         }, ...getCourses()];
         if (!saveCourses(next)) {
             setMediaError("The course could not be saved because browser storage is unavailable or full.");
@@ -156,13 +161,13 @@ function LearningSection({ academy = false }) {
                                 <span>PDF: {course.pdfLabel ?? "Demo PDF material"}</span>
                             </div>
                             <div className="resource-actions">
-                                <button type="button" className="button button-primary" onClick={() => updateCourse(course.id, { enrolled: true, progress: course.enrolled ? course.progress : 15 })}>{course.enrolled ? "Continue course" : "Enroll locally"}</button>
+                                {user?.role === "STUDENT" && <button type="button" className="button button-primary" onClick={() => updateStudentCourse(course.id, isCourseEnrolled(course, user.id) ? getCourseProgress(course, user.id) : 15)}>{isCourseEnrolled(course, user.id) ? "Continue course" : "Enroll locally"}</button>}
                                 <label className="file-button">Preview PDF/video<input type="file" accept="video/*,.pdf" onChange={(event) => previewFile(event.target.files?.[0])} /></label>
                             </div>
-                            {course.enrolled && (
+                            {user?.role === "STUDENT" && isCourseEnrolled(course, user.id) && (
                                 <>
-                                    <div className="progress-bar"><span style={{ width: `${course.progress}%` }} /></div>
-                                    <button type="button" className="text-button" onClick={() => updateCourse(course.id, { progress: Math.min(100, course.progress + 10) })}>Mark 10% progress</button>
+                                    <div className="progress-bar"><span style={{ width: `${getCourseProgress(course, user.id)}%` }} /></div>
+                                    <button type="button" className="text-button" onClick={() => updateStudentCourse(course.id, Math.min(100, getCourseProgress(course, user.id) + 10))}>Mark 10% progress</button>
                                 </>
                             )}
                         </article>
@@ -183,10 +188,31 @@ function AcademySection() {
     const [formError, setFormError] = useState("");
     const canManage = Boolean(user && ["SUPER_ADMIN", "ADMIN", "MENTOR"].includes(user.role));
     const categories = ["All programs", "Leadership development", "Personal development", "Communication skills", "Entrepreneurship", "Financial literacy", "Career development", "Mentorship programs", "Training programs"];
-    const visiblePrograms = category === "All programs" ? programs : programs.filter((program) => program.category === category);
+    const userPrograms = programs.map((program) => {
+        const record = { ...program };
+        delete record.registered;
+        return {
+            ...record,
+            registered: Boolean(user && Array.isArray(program.registeredUserIds) && program.registeredUserIds.includes(user.id)),
+        };
+    });
+    const visiblePrograms = category === "All programs" ? userPrograms : userPrograms.filter((program) => program.category === category);
 
     function registerProgram(id) {
-        const next = programs.map((program) => program.id === id ? { ...program, registered: !program.registered } : program);
+        if (!user) return;
+        const next = programs.map((program) => {
+            if (program.id !== id) return program;
+            const record = { ...program };
+            delete record.registered;
+            const registeredUserIds = Array.isArray(program.registeredUserIds) ? program.registeredUserIds : [];
+            const isRegistered = registeredUserIds.includes(user.id);
+            return {
+                ...record,
+                registeredUserIds: isRegistered
+                    ? registeredUserIds.filter((userId) => userId !== user.id)
+                    : [...registeredUserIds, user.id],
+            };
+        });
         if (!saveAcademyPrograms(next)) {
             setFormError("Program registration could not be saved because browser storage is unavailable or full.");
             return;
@@ -301,60 +327,120 @@ function AcademySection() {
 function OpportunitySection({ careers = false }) {
     const { user } = useAuth();
     const [items, setItems] = useState(() => careers ? getOpportunities() : getScholarships());
+    const [applications, setApplications] = useState(() => getApplications());
+    const [savedIds, setSavedIds] = useState(() => {
+        const saved = readStorage(storageKeys.savedListingsByUser, {});
+        return saved && typeof saved === "object" && !Array.isArray(saved) && Array.isArray(saved[user?.id]) ? saved[user.id] : [];
+    });
     const [search, setSearch] = useState("");
     const [category, setCategory] = useState("All");
     const [selectedId, setSelectedId] = useState(null);
     const [managerOpen, setManagerOpen] = useState(false);
     const [editingId, setEditingId] = useState(null);
     const [formError, setFormError] = useState("");
-    const [cv, setCv] = useState(() => readStorage(storageKeys.cvProfile, { headline: "", qualifications: "", experience: "", links: "" }));
+    const [cv, setCv] = useState(() => {
+        const profiles = readStorage(storageKeys.cvProfiles, {});
+        const emptyProfile = { headline: "", qualifications: "", experience: "", links: "" };
+        return profiles && typeof profiles === "object" && !Array.isArray(profiles) ? profiles[user?.id] ?? emptyProfile : emptyProfile;
+    });
     const [cvSaved, setCvSaved] = useState("");
     const canManage = Boolean(user && ["SUPER_ADMIN", "ADMIN"].includes(user.role));
     const canApply = Boolean(user && user.role === "STUDENT");
+    const visibleItems = items.map((item) => {
+        const application = canApply ? applications.find((record) => record.opportunityId === item.id && record.studentId === user.id) : null;
+        return {
+            ...item,
+            saved: Boolean(user && savedIds.includes(item.id)),
+            ...(canApply ? { applied: Boolean(application), applicationStatus: application?.status ?? "Draft" } : {}),
+        };
+    });
     const categories = ["All", ...new Set(items.map((item) => careers ? item.category : item.category).filter(Boolean))];
-    const filtered = items.filter((item) => {
+    const filtered = visibleItems.filter((item) => {
         const haystack = `${item.title} ${item.description} ${careers ? item.organization : item.provider} ${careers ? item.category : item.category} ${careers ? item.location : item.location}`.toLowerCase();
         const matchesSearch = haystack.includes(search.trim().toLowerCase());
         const matchesCategory = category === "All" || item.category === category;
         return matchesSearch && matchesCategory;
     });
-    const selected = items.find((item) => item.id === selectedId) ?? null;
+    const selected = visibleItems.find((item) => item.id === selectedId) ?? null;
     const emptyForm = careers
         ? { title: "", organization: "", employerProfile: "", category: "Technology", type: "Job", location: "", deadline: "", qualifications: "", instructions: "", description: "" }
         : { title: "", provider: "", university: "", category: "STEM", deadline: "", location: "", amount: "", funding: "", eligibility: "", academics: "", instructions: "", description: "" };
     const [form, setForm] = useState(emptyForm);
 
     function updateItem(id, patch) {
-        if (careers) {
-            const next = getOpportunities().map((item) => item.id === id ? { ...item, ...patch } : item);
-            if (saveOpportunities(next)) setItems(next);
-        } else {
-            const next = getScholarships().map((item) => item.id === id ? { ...item, ...patch } : item);
-            if (saveScholarships(next)) setItems(next);
+        const hasApplicationPatch = Object.prototype.hasOwnProperty.call(patch, "applied")
+            || Object.prototype.hasOwnProperty.call(patch, "applicationStatus");
+        const hasBookmarkPatch = Object.prototype.hasOwnProperty.call(patch, "saved");
+        const listingPatch = { ...patch };
+        delete listingPatch.applied;
+        delete listingPatch.applicationStatus;
+        delete listingPatch.saved;
+        if (hasBookmarkPatch) {
+            if (!user) return;
+            const stored = readStorage(storageKeys.savedListingsByUser, {});
+            const savedByUser = stored && typeof stored === "object" && !Array.isArray(stored) ? stored : {};
+            const currentSavedIds = Array.isArray(savedByUser[user.id]) ? savedByUser[user.id] : savedIds;
+            let nextSavedIds = currentSavedIds;
+            if (patch.saved && !currentSavedIds.includes(id)) nextSavedIds = [...currentSavedIds, id];
+            if (!patch.saved) nextSavedIds = currentSavedIds.filter((savedId) => savedId !== id);
+            if (!writeStorage(storageKeys.savedListingsByUser, { ...savedByUser, [user.id]: nextSavedIds })) {
+                setFormError("The bookmark could not be saved because browser storage is unavailable or full.");
+                return;
+            }
+            setSavedIds(nextSavedIds);
         }
-        if (patch.applicationStatus || patch.applied) {
-            const applications = getApplications();
-            const existing = applications.find((item) => item.opportunityId === id && item.studentId === user?.id);
+        if (hasApplicationPatch) {
+            if (!canApply || !user) return;
+            const currentApplications = getApplications();
+            const existing = currentApplications.find((item) => item.opportunityId === id && item.studentId === user.id);
+            if (!existing && !patch.applied) {
+                setFormError("No application exists for this listing.");
+                return;
+            }
+            const university = getUniversities().find((item) => item.name.toLowerCase() === (user.university ?? "").trim().toLowerCase());
+            if (!existing && !university) {
+                setFormError("Your account is not linked to a demo university, so this application cannot be recorded.");
+                return;
+            }
+            const universityId = existing?.universityId ?? university?.id;
+            if (!universityId) {
+                setFormError("This application is missing its university relationship and cannot be updated.");
+                return;
+            }
             const nextApplication = {
+                ...existing,
                 id: existing?.id ?? crypto.randomUUID(),
-                studentId: user?.id,
-                universityId: user?.university === "Bahir Dar University" ? "university-bdu" : "university-aa",
+                studentId: user.id,
+                universityId,
                 opportunityId: id,
                 type: careers ? "Career" : "Scholarship",
                 status: patch.applicationStatus ?? "Submitted",
                 updatedAt: new Date().toISOString(),
             };
-            saveApplications(existing
-                ? applications.map((item) => item.id === existing.id ? nextApplication : item)
-                : [nextApplication, ...applications]);
+            const nextApplications = existing
+                ? currentApplications.map((item) => item.id === existing.id ? nextApplication : item)
+                : [nextApplication, ...currentApplications];
+            if (!saveApplications(nextApplications)) {
+                setFormError("The application could not be saved because browser storage is unavailable or full.");
+                return;
+            }
+            setApplications(nextApplications);
+        }
+        if (Object.keys(listingPatch).length > 0) {
+            const current = careers ? getOpportunities() : getScholarships();
+            const next = current.map((item) => item.id === id ? { ...item, ...listingPatch } : item);
+            const saved = careers ? saveOpportunities(next) : saveScholarships(next);
+            if (!saved) {
+                setFormError("The listing change could not be saved because browser storage is unavailable or full.");
+                return;
+            }
+            setItems(next);
         }
         setFormError("");
     }
 
     function submitApplication(id) {
-        updateItem(id, careers
-            ? { applied: true, applicationStatus: "Submitted" }
-            : { applied: true, applicationStatus: "Submitted" });
+        updateItem(id, { applied: true, applicationStatus: "Submitted" });
     }
 
     function changeStatus(id, status) {
@@ -374,14 +460,15 @@ function OpportunitySection({ careers = false }) {
             return;
         }
         const existing = editingId ? (careers ? getOpportunities() : getScholarships()).find((item) => item.id === editingId) : null;
+        const listingFields = { ...form };
+        delete listingFields.applied;
+        delete listingFields.applicationStatus;
+        delete listingFields.saved;
         const record = editingId
-            ? { ...existing, ...form, id: editingId }
+            ? { ...existing, ...listingFields, id: editingId }
             : {
-                ...form,
+                ...listingFields,
                 id: crypto.randomUUID(),
-                applied: false,
-                applicationStatus: "Draft",
-                saved: false,
             };
         const current = careers ? getOpportunities() : getScholarships();
         const next = editingId ? current.map((item) => item.id === editingId ? record : item) : [record, ...current];
@@ -398,6 +485,10 @@ function OpportunitySection({ careers = false }) {
 
     function removeListing(id) {
         if (!canManage) return;
+        if (getApplications().some((application) => application.opportunityId === id)) {
+            setFormError("This listing has application records and cannot be removed.");
+            return;
+        }
         const current = careers ? getOpportunities() : getScholarships();
         const next = current.filter((item) => item.id !== id);
         if (careers ? saveOpportunities(next) : saveScholarships(next)) {
@@ -408,7 +499,10 @@ function OpportunitySection({ careers = false }) {
 
     function saveCv(event) {
         event.preventDefault();
-        if (writeStorage(storageKeys.cvProfile, cv)) {
+        if (!user) return;
+        const stored = readStorage(storageKeys.cvProfiles, {});
+        const profiles = stored && typeof stored === "object" && !Array.isArray(stored) ? stored : {};
+        if (writeStorage(storageKeys.cvProfiles, { ...profiles, [user.id]: cv })) {
             setCvSaved("CV profile saved locally.");
         } else {
             setCvSaved("The CV profile could not be saved.");
@@ -605,6 +699,7 @@ function InnovationSection() {
 
     function requestMentorship(project) {
         if (!user) return;
+        if (requests.some((request) => request.studentId === user.id && request.projectId === project.id)) return;
         const next = [{ id: crypto.randomUUID(), studentId: user.id, studentName: user.fullName, projectId: project.id, projectTitle: project.title, mentorName: "SAFEHER Innovation Mentor", status: "Requested", createdAt: new Date().toISOString() }, ...requests];
         if (saveMentorshipRequests(next)) {
             setRequests(next);
@@ -661,7 +756,7 @@ function InnovationSection() {
                         <p><strong>Status:</strong> {project.status}</p>
                         {project.documentName && <p><strong>Document:</strong> {project.documentName}</p>}
                         <p><strong>Resources:</strong> {(project.resources ?? []).join(", ")}</p>
-                        {user?.role === "STUDENT" && <button type="button" className="button button-primary" onClick={() => requestMentorship(project)}>Request project mentorship</button>}
+                        {user?.role === "STUDENT" && <button type="button" className="button button-primary" disabled={requests.some((request) => request.studentId === user.id && request.projectId === project.id)} onClick={() => requestMentorship(project)}>{requests.some((request) => request.studentId === user.id && request.projectId === project.id) ? "Mentorship requested" : "Request project mentorship"}</button>}
                         {(canManage || project.owner === user?.fullName) && <div className="resource-actions"><button type="button" className="text-button" onClick={() => editProject(project)}>Edit project</button><button type="button" className="text-button" onClick={() => deleteProject(project.id)}>Delete project</button></div>}
                         {(canManage || project.owner === user?.fullName) && <label className="status-tracker">Project status<select value={project.status} onChange={(event) => persistProjects(projects.map((item) => item.id === project.id ? { ...item, status: event.target.value } : item))}><option>Draft</option><option>In Progress</option><option>Ready for Showcase</option><option>Completed</option></select></label>}
                     </article>
@@ -718,7 +813,7 @@ function CommunitySection({ innovation = false }) {
             persistPosts(posts.map((post) => post.id === editingId ? { ...post, title: title.trim(), body: body.trim(), updatedAt: new Date().toISOString() } : post));
             setEditingId(null);
         } else {
-            const post = { id: crypto.randomUUID(), author: user.fullName, authorId: user.id, role: user.role, category: "Community", title: title.trim(), body: body.trim(), createdAt: new Date().toISOString(), likes: 0, liked: false, bookmarked: false, comments: [] };
+            const post = { id: crypto.randomUUID(), author: user.fullName, authorId: user.id, role: user.role, category: "Community", title: title.trim(), body: body.trim(), createdAt: new Date().toISOString(), likes: 0, likedBy: [], bookmarkedBy: [], comments: [] };
             persistPosts([post, ...posts]);
             addCommunityNotification("Community post published", post.title);
         }
@@ -738,11 +833,30 @@ function CommunitySection({ innovation = false }) {
     }
 
     function like(id) {
-        persistPosts(posts.map((post) => post.id === id ? { ...post, liked: !post.liked, likes: post.likes + (post.liked ? -1 : 1) } : post));
+        if (!user) return;
+        persistPosts(posts.map((post) => {
+            if (post.id !== id) return post;
+            const likedBy = Array.isArray(post.likedBy) ? post.likedBy : [];
+            const alreadyLiked = likedBy.includes(user.id);
+            return {
+                ...post,
+                likedBy: alreadyLiked ? likedBy.filter((userId) => userId !== user.id) : [...likedBy, user.id],
+                likes: Math.max(0, post.likes + (alreadyLiked ? -1 : 1)),
+            };
+        }));
     }
 
     function bookmark(id) {
-        persistPosts(posts.map((post) => post.id === id ? { ...post, bookmarked: !post.bookmarked } : post));
+        if (!user) return;
+        persistPosts(posts.map((post) => {
+            if (post.id !== id) return post;
+            const bookmarkedBy = Array.isArray(post.bookmarkedBy) ? post.bookmarkedBy : [];
+            const alreadyBookmarked = bookmarkedBy.includes(user.id);
+            return {
+                ...post,
+                bookmarkedBy: alreadyBookmarked ? bookmarkedBy.filter((userId) => userId !== user.id) : [...bookmarkedBy, user.id],
+            };
+        }));
     }
 
     function comment(id, text) {
@@ -753,6 +867,7 @@ function CommunitySection({ innovation = false }) {
 
     function requestMentorship(profile) {
         if (!user) return;
+        if (requests.some((request) => request.studentId === user.id && request.mentorId === profile.id)) return;
         const next = [{ id: crypto.randomUUID(), studentId: user.id, studentName: user.fullName, mentorId: profile.id, mentorName: profile.name, status: "Requested", createdAt: new Date().toISOString() }, ...requests];
         if (saveMentorshipRequests(next)) {
             setRequests(next);
@@ -766,7 +881,9 @@ function CommunitySection({ innovation = false }) {
     const filteredPosts = posts.filter((post) => {
         const matchesSearch = `${post.title} ${post.body} ${post.author}`.toLowerCase().includes(search.trim().toLowerCase());
         let matchesCategory = true;
-        if (category === "Bookmarked") matchesCategory = Boolean(post.bookmarked);
+        if (category === "Bookmarked") {
+            matchesCategory = Boolean(user && Array.isArray(post.bookmarkedBy) && post.bookmarkedBy.includes(user.id));
+        }
         else if (category !== "All posts") matchesCategory = post.category === category;
         return matchesSearch && matchesCategory;
     });
@@ -783,7 +900,7 @@ function CommunitySection({ innovation = false }) {
                             <p>{profile.department} · {profile.role}</p>
                             <p>{profile.interests.join(", ")}</p>
                             {profile.role === "MENTOR" && user?.role === "STUDENT" && (
-                                <button type="button" className="text-button" onClick={() => requestMentorship(profile)}>Request mentorship</button>
+                                <button type="button" className="text-button" disabled={requests.some((request) => request.studentId === user.id && request.mentorId === profile.id)} onClick={() => requestMentorship(profile)}>{requests.some((request) => request.studentId === user.id && request.mentorId === profile.id) ? "Mentorship requested" : "Request mentorship"}</button>
                             )}
                         </article>
                     ))}
@@ -805,18 +922,22 @@ function CommunitySection({ innovation = false }) {
                 </form>
             </section>
             <div className="post-list">
-                {filteredPosts.map((post) => (
-                    <CommunityPostCard
-                        post={post}
-                        key={post.id}
-                        onLike={() => like(post.id)}
-                        onBookmark={() => bookmark(post.id)}
-                        onComment={(text) => comment(post.id, text)}
-                        onEdit={() => editPost(post)}
-                        onDelete={() => deletePost(post)}
-                        canEdit={Boolean(post.authorId === user?.id || canManageAll)}
-                    />
-                ))}
+                {filteredPosts.map((post) => {
+                    const liked = Boolean(user && Array.isArray(post.likedBy) && post.likedBy.includes(user.id));
+                    const bookmarked = Boolean(user && Array.isArray(post.bookmarkedBy) && post.bookmarkedBy.includes(user.id));
+                    return (
+                        <CommunityPostCard
+                            post={{ ...post, liked, bookmarked }}
+                            key={post.id}
+                            onLike={() => like(post.id)}
+                            onBookmark={() => bookmark(post.id)}
+                            onComment={(text) => comment(post.id, text)}
+                            onEdit={() => editPost(post)}
+                            onDelete={() => deletePost(post)}
+                            canEdit={Boolean(post.authorId === user?.id || canManageAll)}
+                        />
+                    );
+                })}
             </div>
             {filteredPosts.length === 0 && <section className="dashboard-card"><h2>No matching posts</h2><p>Try another search or filter.</p></section>}
             {achievements.length > 0 && (
@@ -961,7 +1082,8 @@ function InstitutionsSection() {
     const { user } = useAuth();
     const [institution, setInstitution] = useState("All institutions");
     const [period, setPeriod] = useState("2027");
-    const cases = getSafetyCases();
+    const assignedUniversityId = getUniversities().find((item) => item.name === user?.university)?.id;
+    const cases = getSafetyCases().filter((item) => user?.role !== "ADMIN" || item.universityId === assignedUniversityId);
     const canView = Boolean(user && ["SUPER_ADMIN", "ADMIN"].includes(user.role));
 
     if (!canView) {
@@ -975,12 +1097,18 @@ function InstitutionsSection() {
         );
     }
 
-    const institutions = [
+    const allInstitutions = [
         { name: "Addis Ababa University", students: 420, mentors: 28, courses: 24, scholarships: 96, employment: 61, community: 142, innovation: 18 },
         { name: "Bahir Dar University", students: 310, mentors: 21, courses: 19, scholarships: 78, employment: 44, community: 96, innovation: 12 },
         { name: "Hawassa University", students: 245, mentors: 16, courses: 15, scholarships: 54, employment: 39, community: 73, innovation: 9 },
     ];
-    const visible = institution === "All institutions" ? institutions : institutions.filter((item) => item.name === institution);
+    const institutions = user.role === "ADMIN"
+        ? allInstitutions.filter((item) => item.name === user.university)
+        : allInstitutions;
+    const selectedInstitution = user.role === "ADMIN" ? user.university : institution;
+    const visible = selectedInstitution === "All institutions"
+        ? institutions
+        : institutions.filter((item) => item.name === selectedInstitution);
     const totals = visible.reduce((sum, item) => ({
         students: sum.students + item.students,
         mentors: sum.mentors + item.mentors,
@@ -995,7 +1123,7 @@ function InstitutionsSection() {
     return (
         <div className="module-content institutional-experience">
             <div className="institution-filters">
-                <label>Institution<select value={institution} onChange={(event) => setInstitution(event.target.value)}><option>All institutions</option>{institutions.map((item) => <option key={item.name}>{item.name}</option>)}</select></label>
+                <label>Institution<select value={selectedInstitution} onChange={(event) => setInstitution(event.target.value)}>{user.role === "SUPER_ADMIN" && <option>All institutions</option>}{institutions.map((item) => <option key={item.name}>{item.name}</option>)}</select></label>
                 <label>Reporting period<select value={period} onChange={(event) => setPeriod(event.target.value)}><option>2027</option><option>2026</option><option>2025</option></select></label>
             </div>
             <div className="dashboard-stat-grid">
@@ -1010,7 +1138,7 @@ function InstitutionsSection() {
             </div>
             <section className="dashboard-card institutional-report">
                 <h2>Institutional report preview</h2>
-                <p>{period} demonstration report for {institution}. This preview contains aggregate indicators only.</p>
+                <p>{period} demonstration report for {selectedInstitution}. This preview contains aggregate indicators only.</p>
                 <dl className="profile-details">
                     <div className="profile-detail"><dt>Learning programs</dt><dd>{totals.courses}</dd></div>
                     <div className="profile-detail"><dt>Scholarship applications</dt><dd>{totals.scholarships}</dd></div>
@@ -1024,6 +1152,7 @@ function InstitutionsSection() {
 }
 export function SafeHerModulePage() {
     const { moduleId = "learning" } = useParams();
+    const { user } = useAuth();
     const knownModuleIds = [
         "learning", "academic-tutorials", "women-academy", "opportunities", "careers",
         "community", "innovation", "safety", "institutions",
@@ -1038,6 +1167,16 @@ export function SafeHerModulePage() {
             </main>
         );
     }
+    if (user?.role !== "SUPER_ADMIN" && !isPlatformModuleEnabled(moduleId)) {
+        return (
+            <main className="not-found-page">
+                <BrandLogo variant="symbol" alt="" />
+                <h1>Service temporarily unavailable</h1>
+                <p>This service is currently disabled by the platform administrator.</p>
+                <Link className="button button-primary" to="/pillars">Back to pillars</Link>
+            </main>
+        );
+    }
     let content;
     if (moduleId === "academic-tutorials" || moduleId === "learning")
         content = _jsx(LearningSection, {});
@@ -1048,9 +1187,9 @@ export function SafeHerModulePage() {
     else if (moduleId === "careers")
         content = _jsx(OpportunitySection, { careers: true });
     else if (moduleId === "community")
-        content = _jsx(CommunitySection, {});
+        content = _jsx(CommunityInnovationCenter, {});
     else if (moduleId === "innovation")
-        content = _jsx(CommunitySection, { innovation: true });
+        content = _jsx(CommunityInnovationCenter, { mode: "innovation" });
     else if (moduleId === "institutions")
         content = _jsx(InstitutionsSection, {});
     else

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "./AuthContext";
+import { getRoleDashboardPath, roleLoginLinks } from "./roles";
 import { BrandLogo } from "../components/BrandLogo";
 
 function AuthLayout({ title, description, children }) {
@@ -27,12 +28,17 @@ function AuthLayout({ title, description, children }) {
   );
 }
 
-export function LoginPage() {
-  const { login } = useAuth();
+export function LoginPage({ loginRole }) {
+  const { login, logout } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({ email: "", password: "", rememberMe: false });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const selectedRole = roleLoginLinks.find((item) => item.role === loginRole);
+  const title = selectedRole ? `${selectedRole.label.replace(" Login", "")} sign in` : "Welcome back";
+  const description = selectedRole
+    ? `Sign in with the demo account assigned to ${selectedRole.label.replace(" Login", "")}.`
+    : "Sign in to a SAFEHER demo workspace.";
 
   async function submitLogin(event) {
     event.preventDefault();
@@ -48,13 +54,12 @@ export function LoginPage() {
     setBusy(true);
     try {
       const user = await login(form.email, form.password, form.rememberMe);
-      const paths = {
-        SUPER_ADMIN: "/dashboard/super-admin",
-        ADMIN: "/dashboard/admin",
-        MENTOR: "/dashboard/mentor",
-        STUDENT: "/dashboard/student",
-      };
-      navigate(paths[user.role], { replace: true });
+      if (loginRole && user.role?.toUpperCase() !== loginRole) {
+        logout();
+        setError("This account is not assigned to this workspace. Use the login link for its assigned role.");
+        return;
+      }
+      navigate(getRoleDashboardPath(user.role), { replace: true });
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Could not sign in.");
     } finally {
@@ -63,7 +68,7 @@ export function LoginPage() {
   }
 
   return (
-    <AuthLayout title="Welcome back" description="Sign in to a SAFEHER demo workspace.">
+    <AuthLayout title={title} description={description}>
       <form className="auth-form" onSubmit={submitLogin} noValidate>
         {error && <p className="form-alert" role="alert">{error}</p>}
         <div className="form-field">
@@ -83,6 +88,20 @@ export function LoginPage() {
         </button>
         <p className="auth-switch">New to SAFEHER? <Link to="/register">Create a demo account</Link></p>
       </form>
+      <nav className="auth-role-links" aria-label="Role-specific login">
+        <strong>Choose your workspace</strong>
+        <div>
+          {roleLoginLinks.map((item) => (
+            <Link
+              key={item.role}
+              to={item.path}
+              aria-current={item.role === loginRole ? "page" : undefined}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
+      </nav>
       <details className="demo-account-list">
         <summary>View demo accounts</summary>
         <div>
@@ -171,7 +190,7 @@ export function RegistrationPage() {
       });
       setSuccess("Demo account created successfully.");
       window.setTimeout(() => {
-        navigate(user.role === "MENTOR" ? "/dashboard/mentor" : "/dashboard/student", { replace: true });
+        navigate(getRoleDashboardPath(user.role), { replace: true });
       }, 300);
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Could not create the demo account.");

@@ -2,15 +2,16 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
 import { BrandLogo } from "../../components/BrandLogo";
-import { getNotifications, saveNotifications } from "../../services/data.service";
+import { getNotifications, getUnreadNotificationsForUser, markNotificationsReadForUser } from "../../services/data.service";
 
 export function RoleDashboardLayout({ eyebrow, title, subtitle, navItems, accent, children }) {
     const { user, logout } = useAuth();
     const navigate = useNavigate();
     const [mobileOpen, setMobileOpen] = useState(false);
     const [notificationsOpen, setNotificationsOpen] = useState(false);
+    const [notificationError, setNotificationError] = useState("");
     const notifications = getNotifications();
-    const unread = notifications.filter((item) => !item.read).length;
+    const unread = user ? getUnreadNotificationsForUser(user.id).length : 0;
 
     if (!user) return null;
 
@@ -20,20 +21,25 @@ export function RoleDashboardLayout({ eyebrow, title, subtitle, navItems, accent
     }
 
     function markRead() {
-        saveNotifications(notifications.map((item) => ({ ...item, read: true })));
+        if (!markNotificationsReadForUser(user.id)) {
+            setNotificationError("Notifications could not be marked as read.");
+            return;
+        }
+        setNotificationError("");
         setNotificationsOpen(false);
     }
 
     return (
         <div className={`role-dashboard role-${accent}`}>
             <aside className={`role-sidebar${mobileOpen ? " is-open" : ""}`}>
+                <button className="role-sidebar-close" type="button" aria-label="Close navigation" onClick={() => setMobileOpen(false)}>×</button>
                 <Link className="dashboard-brand" to="/" aria-label="SAFEHER home">
                     <BrandLogo variant="sidebar" alt="SAFEHER" />
                 </Link>
                 <p className="role-sidebar-label">{eyebrow}</p>
                 <nav className="role-dashboard-nav" aria-label={`${eyebrow} navigation`}>
                     {navItems.map((item) => (
-                        <Link className="role-dashboard-nav-link" to={item.path} key={item.key ?? item.path}>
+                        <Link className="role-dashboard-nav-link" to={item.path} key={item.key ?? item.path} onClick={() => setMobileOpen(false)}>
                             {item.label}
                         </Link>
                     ))}
@@ -64,6 +70,7 @@ export function RoleDashboardLayout({ eyebrow, title, subtitle, navItems, accent
                         {notifications.map((item) => (
                             <p key={item.id}><strong>{item.title}</strong><br />{item.body}</p>
                         ))}
+                        {notificationError && <p className="form-alert" role="alert">{notificationError}</p>}
                         <button type="button" className="text-button" onClick={markRead}>Mark all read</button>
                     </section>
                 )}

@@ -1,0 +1,1007 @@
+.community-innovation-page {
+    --ci-accent: #7136a6;
+    width: min(1160px, 100%);
+    margin: 0 auto;
+    padding: 28px 24px 64px;
+    color: var(--text-primary);
+}
+
+.ci-page-heading,
+.ci-section-heading,
+.ci-chat-header,
+.ci-project-card > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.ci-page-heading {
+    padding: 28px 0;
+}
+
+.ci-page-heading h1,
+.ci-page-heading p,
+.ci-section-heading h2,
+.ci-section-heading p {
+    margin: 0;
+}
+
+.ci-page-heading h1 {
+    margin: 6px 0;
+    font-size: clamp(30px, 4vw, 44px);
+}
+
+.ci-page-heading > div:first-child > p:last-child,
+.ci-community-body > p,
+.ci-intro-card p,
+.ci-innovation-cta p,
+.ci-innovation-hero p,
+.ci-detail-cover p {
+    color: var(--text-secondary);
+    line-height: 1.65;
+}
+
+.ci-header-actions,
+.ci-card-actions,
+.ci-detail-actions,
+.ci-form-actions,
+.ci-post-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.ci-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    margin: 0 0 20px;
+    padding-bottom: 3px;
+}
+
+.ci-tabs a {
+    flex: 0 0 auto;
+    padding: 10px 15px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    color: var(--text-primary);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.ci-tabs a.is-current {
+    color: #fff;
+    border-color: var(--ci-accent);
+    background: var(--ci-accent);
+}
+
+.ci-intro-card,
+.ci-innovation-cta,
+.ci-innovation-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: clamp(22px, 4vw, 40px);
+    border-radius: 22px;
+    background: linear-gradient(120deg, #f2e8fb, #fff1e7);
+}
+
+.ci-intro-card h2,
+.ci-innovation-cta h2,
+.ci-innovation-hero h2 {
+    margin: 10px 0 6px;
+    font-size: clamp(24px, 3vw, 34px);
+}
+
+.ci-intro-card p,
+.ci-innovation-cta p,
+.ci-innovation-hero p {
+    max-width: 680px;
+    margin: 0;
+}
+
+.ci-intro-stat {
+    display: grid;
+    justify-items: center;
+    min-width: 132px;
+    color: var(--ci-accent);
+}
+
+.ci-intro-stat strong {
+    font-size: 46px;
+    line-height: 1;
+}
+
+.ci-intro-stat span {
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.ci-demo-badge,
+.ci-admin-badge {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: #f1e8f8;
+    color: #5d2e81;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .07em;
+}
+
+.ci-admin-badge {
+    background: #e5f5ef;
+    color: #166c4d;
+}
+
+.ci-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin: 22px 0;
+}
+
+.ci-toolbar label,
+.ci-form label,
+.ci-upload label,
+.ci-chat-search label,
+.ci-chat-composer label,
+.ci-member-search,
+.ci-report-user-form label {
+    display: grid;
+    gap: 7px;
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.ci-toolbar input,
+.ci-toolbar select,
+.ci-form input,
+.ci-form select,
+.ci-form textarea,
+.ci-upload input,
+.ci-chat-search input,
+.ci-chat-composer input,
+.ci-member-search input,
+.ci-report-user-form input,
+.ci-comments input {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    background: var(--surface-input);
+    color: var(--text-primary);
+    font: inherit;
+}
+
+.ci-form textarea {
+    resize: vertical;
+}
+
+.ci-community-grid,
+.ci-project-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin: 20px 0 36px;
+}
+
+.ci-community-card,
+.ci-project-card,
+.ci-panel,
+.ci-board-panel,
+.ci-post-card,
+.ci-chat-shell {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    background: var(--surface-card);
+    box-shadow: 0 8px 25px rgba(48, 26, 70, .05);
+}
+
+.ci-community-cover {
+    position: relative;
+    display: block;
+    height: 176px;
+    background: #eee4f2;
+}
+
+.ci-community-cover img,
+.ci-detail-cover > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ci-community-cover > .ci-demo-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+}
+
+.ci-community-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 auto;
+    border-radius: 14px;
+    background: #fff;
+    color: var(--ci-accent);
+    font-size: 22px;
+    font-weight: 800;
+    box-shadow: 0 4px 12px rgba(48, 26, 70, .12);
+}
+
+.ci-community-cover .ci-community-icon {
+    position: absolute;
+    bottom: 12px;
+    left: 14px;
+}
+
+.ci-community-body {
+    display: grid;
+    gap: 9px;
+    padding: 18px;
+}
+
+.ci-community-body h2 {
+    margin: 0;
+    font-size: 19px;
+}
+
+.ci-community-body h2 a,
+.ci-text-link {
+    color: var(--text-primary);
+    text-decoration: none;
+}
+
+.ci-community-body > p {
+    min-height: 72px;
+    margin: 0;
+    font-size: 13px;
+}
+
+.ci-community-meta,
+.ci-post-card > header,
+.ci-founder,
+.ci-comments form,
+.ci-chat-message > div > header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.ci-community-meta {
+    justify-content: space-between;
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.ci-card-actions {
+    justify-content: space-between;
+    margin-top: 6px;
+}
+
+.ci-text-link {
+    color: var(--ci-accent);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.ci-two-column {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 18px;
+    margin: 32px 0;
+}
+
+.ci-panel,
+.ci-board-panel {
+    padding: 20px;
+}
+
+.ci-section-heading {
+    margin-bottom: 16px;
+}
+
+.ci-section-heading h2 {
+    margin-top: 4px;
+    font-size: 21px;
+}
+
+.ci-profile-list,
+.ci-recent-posts,
+.ci-post-list,
+.ci-member-directory,
+.ci-moderation {
+    display: grid;
+    gap: 12px;
+}
+
+.ci-profile-card {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    align-items: start;
+    gap: 11px;
+    padding: 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 13px;
+}
+
+.ci-profile-card > div {
+    min-width: 0;
+}
+
+.ci-profile-card p,
+.ci-profile-card small {
+    display: block;
+    margin: 4px 0 0;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.ci-avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 auto;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #eadcf5;
+    color: var(--ci-accent);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.ci-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ci-recent-posts article,
+.ci-moderation article {
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--surface-page);
+}
+
+.ci-recent-posts p,
+.ci-moderation p {
+    margin: 6px 0;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+.ci-recent-posts small,
+.ci-moderation small {
+    color: var(--text-secondary);
+}
+
+.ci-innovation-cta {
+    margin: 34px 0 0;
+    background: linear-gradient(120deg, #562c78, #8b4a96);
+    color: #fff;
+}
+
+.ci-achievements {
+    margin: 0 0 30px;
+}
+
+.ci-achievement {
+    padding: 12px 0;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.ci-achievement p {
+    margin: 5px 0 0;
+    color: var(--text-secondary);
+}
+
+.ci-innovation-cta p {
+    color: rgba(255, 255, 255, .83);
+}
+
+.button-light {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: #fff;
+    color: #562c78;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.ci-breadcrumb {
+    display: flex;
+    gap: 9px;
+    margin: 8px 0 18px;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.ci-breadcrumb a {
+    color: var(--ci-accent);
+    font-weight: 700;
+}
+
+.ci-detail-cover {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 1.2fr;
+    min-height: 250px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #f1e8f8;
+}
+
+.ci-detail-cover > div {
+    align-self: center;
+    padding: 26px;
+}
+
+.ci-detail-cover h1 {
+    margin: 12px 0 6px;
+}
+
+.ci-detail-actions {
+    margin: 16px 0;
+}
+
+.ci-feed-layout {
+    grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr);
+    margin-top: 20px;
+}
+
+.ci-form {
+    display: grid;
+    gap: 14px;
+}
+
+.ci-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.ci-full-row {
+    grid-column: 1 / -1;
+}
+
+.ci-help,
+.ci-file-name {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.ci-upload {
+    display: grid;
+    gap: 6px;
+}
+
+.ci-upload small {
+    color: var(--text-secondary);
+    font-weight: 400;
+}
+
+.ci-media-preview {
+    max-width: 420px;
+    max-height: 280px;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+.ci-media-preview img,
+.ci-media-preview video,
+.ci-media-preview iframe {
+    display: block;
+    width: 100%;
+    max-height: 280px;
+    border: 0;
+    object-fit: contain;
+}
+
+.ci-post-list {
+    margin-top: 14px;
+}
+
+.ci-post-card {
+    padding: 18px;
+    scroll-margin-top: 20px;
+}
+
+.ci-post-card > header {
+    margin-bottom: 14px;
+}
+
+.ci-post-card > header > div:nth-child(2) {
+    display: grid;
+    flex: 1;
+}
+
+.ci-post-card > header small {
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+.ci-post-card h3 {
+    margin: 0 0 6px;
+}
+
+.ci-post-body,
+.ci-project-card > p {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    line-height: 1.6;
+}
+
+.ci-post-actions {
+    margin: 14px 0;
+}
+
+.ci-post-actions button,
+.ci-post-actions a,
+.ci-comments button,
+.ci-moderation button,
+.ci-report-user,
+.ci-report-user-form button {
+    padding: 7px 10px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    background: var(--surface-card);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.ci-comments {
+    padding-top: 12px;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.ci-comments h4 {
+    margin: 0 0 8px;
+}
+
+.ci-comments p {
+    padding: 9px;
+    border-radius: 8px;
+    background: var(--surface-page);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.ci-comments p button {
+    margin-left: 8px;
+}
+
+.ci-comments form {
+    align-items: stretch;
+}
+
+.ci-comments input {
+    flex: 1;
+}
+
+.ci-report {
+    position: relative;
+}
+
+.ci-report summary {
+    cursor: pointer;
+}
+
+.ci-report form {
+    position: absolute;
+    z-index: 2;
+    top: 26px;
+    right: 0;
+    display: grid;
+    gap: 7px;
+    width: 240px;
+    padding: 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    background: var(--surface-card);
+    box-shadow: 0 8px 24px rgba(35, 17, 48, .15);
+}
+
+.ci-member-search {
+    margin: 8px 0;
+}
+
+.ci-report-user {
+    grid-column: 2;
+    justify-self: start;
+}
+
+.ci-report-user-form {
+    grid-column: 2;
+    display: grid;
+    gap: 8px;
+}
+
+.ci-chat-shell {
+    display: grid;
+    min-height: 600px;
+    grid-template-rows: auto auto minmax(300px, 1fr) auto;
+}
+
+.ci-chat-header {
+    justify-content: flex-start;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.ci-chat-header h1,
+.ci-chat-header p {
+    margin: 0;
+}
+
+.ci-chat-header h1 {
+    font-size: 18px;
+}
+
+.ci-chat-header p {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.ci-chat-header .ci-demo-badge {
+    margin-left: auto;
+}
+
+.ci-chat-back {
+    color: var(--ci-accent);
+    font-size: 22px;
+    text-decoration: none;
+}
+
+.ci-chat-search {
+    padding: 12px 20px;
+}
+
+.ci-chat-history {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 540px;
+    overflow: auto;
+    padding: 20px;
+    background: var(--surface-page);
+}
+
+.ci-chat-message {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    max-width: min(75%, 620px);
+}
+
+.ci-chat-message > div {
+    padding: 10px 13px;
+    border-radius: 12px 12px 12px 2px;
+    background: var(--surface-card);
+    box-shadow: 0 2px 8px rgba(40, 25, 55, .06);
+}
+
+.ci-chat-message > div > header {
+    justify-content: space-between;
+    font-size: 11px;
+}
+
+.ci-chat-message time {
+    color: var(--text-secondary);
+}
+
+.ci-chat-message p {
+    margin: 6px 0 0;
+    overflow-wrap: anywhere;
+}
+
+.ci-chat-message.is-own {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+}
+
+.ci-chat-message.is-own > div {
+    border-radius: 12px 12px 2px 12px;
+    background: #eee4f7;
+}
+
+.ci-chat-composer,
+.ci-chat-join {
+    display: flex;
+    align-items: end;
+    gap: 10px;
+    padding: 14px 20px;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.ci-chat-composer label {
+    flex: 1;
+}
+
+.ci-chat-join {
+    align-items: center;
+    justify-content: space-between;
+}
+
+.ci-project-form-panel {
+    margin: 20px 0;
+}
+
+.ci-project-filters {
+    grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+}
+
+.ci-project-card {
+    padding: 18px;
+}
+
+.ci-project-card > header {
+    margin-bottom: 14px;
+}
+
+.ci-project-icon {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: #f1e8f8;
+    color: var(--ci-accent);
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.ci-status {
+    padding: 5px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.status-pending {
+    background: #fff1d6;
+    color: #875600;
+}
+
+.status-approved {
+    background: #def5e9;
+    color: #176642;
+}
+
+.status-rejected {
+    background: #fde6e6;
+    color: #923737;
+}
+
+.status-draft,
+.status-in-progress {
+    background: #e9edf8;
+    color: #3e4e7e;
+}
+
+.status-ready-for-showcase,
+.status-completed {
+    background: #def5e9;
+    color: #176642;
+}
+
+.ci-project-card h3 {
+    margin: 4px 0;
+    font-size: 19px;
+}
+
+.ci-founder {
+    margin: 14px 0;
+}
+
+.ci-founder > div {
+    display: grid;
+    gap: 3px;
+}
+
+.ci-founder small {
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+.ci-project-cover {
+    display: grid;
+    place-items: center;
+    min-height: 84px;
+    border-radius: 11px;
+    background: var(--surface-page);
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.ci-project-details {
+    margin: 12px 0;
+}
+
+.ci-project-details summary {
+    color: var(--ci-accent);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.ci-project-details dl,
+.ci-project-details dl > div {
+    display: grid;
+    gap: 4px;
+}
+
+.ci-project-details dl {
+    gap: 11px;
+    margin-top: 12px;
+}
+
+.ci-project-details dt {
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.ci-project-details dd {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.ci-empty {
+    padding: 26px;
+    border: 1px dashed var(--border-subtle);
+    border-radius: 14px;
+    text-align: center;
+}
+
+.ci-empty h2 {
+    margin: 0 0 7px;
+}
+
+.ci-empty p {
+    margin: 0;
+    color: var(--text-secondary);
+}
+
+@media (max-width: 900px) {
+    .ci-community-grid,
+    .ci-project-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ci-feed-layout {
+        grid-template-columns: minmax(0, 1.4fr) minmax(230px, 1fr);
+    }
+}
+
+@media (max-width: 680px) {
+    .community-innovation-page {
+        padding: 16px 14px 40px;
+    }
+
+    .ci-page-heading,
+    .ci-intro-card,
+    .ci-innovation-cta,
+    .ci-innovation-hero {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .ci-header-actions {
+        width: 100%;
+    }
+
+    .ci-community-grid,
+    .ci-project-grid,
+    .ci-two-column,
+    .ci-feed-layout,
+    .ci-form-grid,
+    .ci-project-filters {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ci-community-body > p {
+        min-height: 0;
+    }
+
+    .ci-detail-cover {
+        grid-template-columns: 1fr;
+    }
+
+    .ci-detail-cover > img {
+        height: 170px;
+    }
+
+    .ci-detail-cover > div {
+        padding: 18px;
+    }
+
+    .ci-full-row {
+        grid-column: auto;
+    }
+
+    .ci-chat-shell {
+        min-height: calc(100vh - 130px);
+    }
+
+    .ci-chat-header {
+        gap: 10px;
+        padding: 12px;
+    }
+
+    .ci-chat-header .ci-demo-badge {
+        font-size: 8px;
+    }
+
+    .ci-chat-history {
+        padding: 12px;
+    }
+
+    .ci-chat-message {
+        max-width: 90%;
+    }
+
+    .ci-chat-composer,
+    .ci-chat-join {
+        align-items: stretch;
+        flex-direction: column;
+        padding: 12px;
+    }
+
+    .ci-post-card,
+    .ci-panel,
+    .ci-board-panel {
+        padding: 14px;
+    }
+}
+
+@media (max-width: 380px) {
+    .ci-community-cover {
+        height: 140px;
+    }
+
+    .ci-community-meta {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .ci-card-actions {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .ci-post-actions {
+        gap: 6px;
+    }
+
+    .ci-post-actions button,
+    .ci-post-actions a {
+        font-size: 11px;
+    }
+}

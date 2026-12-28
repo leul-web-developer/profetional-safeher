@@ -1,5 +1,6 @@
 import { Link, Navigate, useParams } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
+import { roleDashboardPaths } from "../../auth/roles";
 import { BrandLogo } from "../../components/BrandLogo";
 import "./pillar.css";
 
@@ -46,12 +47,7 @@ const pillarCards = Object.entries(pillars).map(([id, pillar]) => ({ id, ...pill
 
 export function PillarsOverviewPage() {
     const { user } = useAuth();
-    const dashboardPath = user ? {
-        SUPER_ADMIN: "/dashboard/super-admin",
-        ADMIN: "/dashboard/admin",
-        MENTOR: "/dashboard/mentor",
-        STUDENT: "/dashboard/student",
-    }[user.role] : "/login";
+    const dashboardPath = user ? roleDashboardPaths[user.role] : "/login";
 
     return (
         <main className="pillar-page">
@@ -94,12 +90,7 @@ export function PillarDetailPage() {
         return <Navigate to="/pillars" replace />;
     }
 
-    const dashboardPath = user ? {
-        SUPER_ADMIN: "/dashboard/super-admin",
-        ADMIN: "/dashboard/admin",
-        MENTOR: "/dashboard/mentor",
-        STUDENT: "/dashboard/student",
-    }[user.role] : "/login";
+    const dashboardPath = user ? roleDashboardPaths[user.role] : "/login";
 
     return (
         <main className="pillar-page">

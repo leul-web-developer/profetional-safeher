@@ -120,7 +120,15 @@ export function ensureDemoUsers() {
             void password;
             return safeUser;
         }
-        return user;
+        const seed = demoUsers.find((item) => item.email.toLowerCase() === user.email?.toLowerCase());
+        if (!seed) return user;
+        return {
+            ...seed,
+            ...user,
+            university: user.university || seed.university,
+            department: user.department || seed.department,
+            status: user.status || seed.status,
+        };
     });
     let changed = false;
     for (const demoUser of demoUsers) {

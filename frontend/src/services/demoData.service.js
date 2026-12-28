@@ -67,16 +67,19 @@ export function seedDemoData() {
     if (!readStorage(storageKeys.counselingRequests, null)) {
         writeStorage(storageKeys.counselingRequests, [
             { id: "counseling-1", studentId: "demo-student", mentorId: "demo-mentor", subject: "Academic confidence", summary: "Fictional assigned-student counseling request.", status: "Requested" },
+            { id: "counseling-bdu", studentId: "demo-student-bahir", mentorId: "demo-mentor-bahir", subject: "Engineering study guidance", summary: "Fictional Bahir Dar student guidance request.", status: "Requested" },
         ]);
     }
     if (!readStorage(storageKeys.appointments, null)) {
         writeStorage(storageKeys.appointments, [
             { id: "appointment-1", mentorId: "demo-mentor", studentId: "demo-student", title: "Weekly guidance check-in", date: "2027-01-28T10:00", student: "Abeba Bekele", status: "Scheduled" },
+            { id: "appointment-bdu", mentorId: "demo-mentor-bahir", studentId: "demo-student-bahir", title: "Bahir Dar mentoring check-in", date: "2027-01-29T11:00", student: "Sara Bekele", status: "Scheduled" },
         ]);
     }
     if (!readStorage(storageKeys.mentorshipProgress, null)) {
         writeStorage(storageKeys.mentorshipProgress, [
             { id: "progress-1", mentorId: "demo-mentor", studentId: "demo-student", note: "Demonstration learning progress is on track.", progress: "On track", createdAt: "2027-01-20T09:00:00.000Z" },
+            { id: "progress-bdu", mentorId: "demo-mentor-bahir", studentId: "demo-student-bahir", note: "Bahir Dar demonstration progress is on track.", progress: "On track", createdAt: "2027-01-20T09:00:00.000Z" },
         ]);
     }
     writeStorage(storageKeys.demoSeedVersion, DEMO_SEED_VERSION);
@@ -86,7 +89,9 @@ export function seedDemoData() {
 export function resetDemoData() {
     const dataKeys = [
         storageKeys.universities, storageKeys.departments, storageKeys.reports, storageKeys.applications,
-        storageKeys.platformActivity, storageKeys.notifications, storageKeys.communityProfiles,
+        storageKeys.platformActivity, storageKeys.notifications, storageKeys.notificationReadByUser, storageKeys.savedListingsByUser, storageKeys.communityProfiles, storageKeys.mentorshipRequests,
+        storageKeys.platformSettings,
+        storageKeys.cvProfile, storageKeys.cvProfiles,
         storageKeys.counselingRequests, storageKeys.appointments, storageKeys.mentorshipProgress,
         storageKeys.courses, storageKeys.scholarships, storageKeys.opportunities, storageKeys.posts,
         storageKeys.academyPrograms, storageKeys.academyAnnouncements, storageKeys.achievements,
@@ -101,12 +106,24 @@ export function getUniversities() {
     return readArray(storageKeys.universities, universities);
 }
 
+export function saveUniversities(items) {
+    return writeStorage(storageKeys.universities, Array.isArray(items) ? items : universities);
+}
+
 export function getDepartments() {
     return readArray(storageKeys.departments, departments);
 }
 
+export function saveDepartments(items) {
+    return writeStorage(storageKeys.departments, Array.isArray(items) ? items : []);
+}
+
 export function getReports() {
     return readArray(storageKeys.reports, reports);
+}
+
+export function saveReports(items) {
+    return writeStorage(storageKeys.reports, Array.isArray(items) ? items : []);
 }
 
 export function getApplications() {
